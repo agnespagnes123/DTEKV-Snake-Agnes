@@ -3,6 +3,10 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+//hardware addresses for dtek-v?????
+#define SW_BASE      0x04000010
+#define BTN_BASE     0x040000d0
+#define DISP_BASE    0x04000050
 
 /**
  * @brief Represents the D-pad buttons.
