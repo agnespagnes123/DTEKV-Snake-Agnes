@@ -72,3 +72,51 @@ inline void write_value(uint32_t _Address, uint32_t _Value) {
      */
     *(uint32_t*)_Address = _Value;
 }
+
+void vga_init(screen* _Screen) {
+    //Dimentions, logical based on screen size and sizes of tiles
+    _Screen->_LogicalWidth = _Screen->_ScreenWidth / _Screen->_TileSideLength;
+    _Screen->_LogicalHeight = _Screen->_ScreenHeight / _Screen->_TileSideLength;
+    
+    //startbuffer
+    _Screen->_ScreenBuffer = (uint8_t*)VGA_DISPLAY_BUFFER_2;
+
+    // configure hardware
+    write_value(VGA_ACTIVE_BUFFER, VGA_DISPLAY_BUFFER_1);
+    write_value(VGA_BACK_BUFFER, (uint32_t)_Screen->_ScreenBuffer);
+}
+
+void vga_cls(screen* _Screen) {
+    uint32_t total_pixels = _Screen->_ScreenWidth * _Screen->_ScreenHeight;
+    uint8_t* buffer = _Screen->_ScreenBuffer;
+
+    // set all pixels to black to rinse buffert
+    for (uint32_t i = 0; i < total_pixels; i++) {
+        buffer[i] = 0x00;
+    }
+}
+
+void vga_swap(screen* _Screen) {
+    //Triggers hardware to buffer
+    write_value(VGA_ACTIVE_BUFFER, (uint32_t)_Screen->_ScreenBuffer);
+
+    // Changes which buffer is to be used next time
+    if (_Screen->_ScreenBuffer == (uint8_t*)VGA_DISPLAY_BUFFER_1) {
+        _Screen->_ScreenBuffer = (uint8_t*)VGA_DISPLAY_BUFFER_2;
+    } else {
+        _Screen->_ScreenBuffer = (uint8_t*)VGA_DISPLAY_BUFFER_1;
+    }
+
+    // Uppdate hardwares back buffer address
+    write_value(VGA_BACK_BUFFER, (uint32_t)_Screen->_ScreenBuffer);
+}
+
+bool _vga_is_active(uint8_t* _ScreenBuffer) {
+    uint32_t active = read_value(VGA_ACTIVE_BUFFER);
+    return active == (uint32_t)_ScreenBuffer;
+}
+
+bool _vga_swap_status() {
+    uint32_t status = read_value(VGA_STATUS);
+    return (status & 0x1) != 0;
+}
