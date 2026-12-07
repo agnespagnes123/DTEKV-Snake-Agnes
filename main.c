@@ -37,7 +37,8 @@ int main(void) {
         int score = 0;
 
         set_leds(0x00);
-
+        //sets 7 segment to 0
+        display_number(0);
         // Place snake
         for (int i = 0; i < snake_len; i++) {
             snake[i]._X = (scr._LogicalWidth / 2) - i;
@@ -92,6 +93,8 @@ int main(void) {
             if (new_head._X == apple._X && new_head._Y == apple._Y) {
                 score++;
                 set_leds(score); 
+                display_number(score); //score on 7 segment
+                snake_len++;
                 snake_len++;     
                 
                 // Randomize the apple
@@ -134,7 +137,7 @@ for (int y = 0; y < scr._LogicalHeight; y++) {
         vga_swap(&scr);
 
         // Some form of delay should happen here, in order to control frame timing.
-    delay(150);
+    delay(1000);
         }
     }
 
