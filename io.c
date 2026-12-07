@@ -25,18 +25,31 @@ enum button {
  * @param _Button The button to check.
  * @return true if the provided button is down, otherwise false.
  */
-bool is_button_down(button _Button);
-
+bool is_button_down(button _Button); {
+    enum button current_states = get_button_states();
+    
+    // controls the buttons statr
+    return (current_states & _Button) != 0;
+}
 /**
  * @brief Gets the state of all buttons.
  * @return A bitmask representing which buttons were pressed at the time of calling.
  */
-button get_button_states();
+button get_button_states(); {
+    // reads buttons??? Might be written for switches should be checked
+    volatile uint32_t *sw_ptr = (volatile uint32_t *)SW_BASE;
+    uint32_t raw_value = (*sw_ptr) & 0xF; // First four bits for directions
+    
+    return (enum button)raw_value;
+}
 
 /**
  * @brief Displays the number on the 7-segment display.
  * @param _Number The number to display.
  */
-void display_number(uint16_t _Number);
+void display_number(uint16_t _Number); {
+    volatile uint32_t *disp_ptr = (volatile uint32_t *)DISP_BASE;
+    *disp_ptr = _Number;
+}
 
 #endif // !__IO_H__
